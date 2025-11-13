@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Panther AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #0891b2;
+            --accent: #06b6d4;
+            --neutral: #f8fafc;
+            --text: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--neutral);
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .glass-card {
+            background: rgba(248, 250, 252, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 16px;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-valid {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        
+        .status-invalid {
+            background: var(--warning);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="./resources/panther-logo.png" alt="Panther AI" class="h-10 w-10">
+                    <span class="text-xl font-bold gradient-text">Panther AI</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-300 transition-colors">Generate</a>
+                    <a href="gallery.html" class="text-gray-300 hover:text-cyan-300 transition-colors">Gallery</a>
+                    <a href="settings.html" class="text-cyan-400 hover:text-cyan-300 transition-colors font-medium">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-12 bg-gradient-to-br from-slate-900 via-slate-800 to-cyan-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 reveal">
+                <span class="gradient-text">Settings & Configuration</span>
+            </h1>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto reveal">
+                Manage your API keys, preferences, and application settings
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="space-y-8">
+            
+            <!-- API Key Management -->
+            <div class="glass-card p-8 reveal">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">API Key Management</h2>
+                
+                <div class="space-y-6">
+                    <!-- Current Status -->
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span id="api-status-indicator" class="status-indicator status-invalid"></span>
+                                <span id="api-status-text" class="font-medium">No API Key Configured</span>
+                            </div>
+                            <button id="test-api-btn" class="text-cyan-400 hover:text-cyan-300 text-sm font-medium disabled:opacity-50" disabled>
+                                Test Connection
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- API Key Input -->
+                    <div>
+                        <label for="api-key-input" class="block text-sm font-medium mb-2">Gemini API Key</label>
+                        <div class="relative">
+                            <input type="password" id="api-key-input" 
+                                class="w-full p-4 pr-12 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none font-mono"
+                                placeholder="Enter your Gemini API key">
+                            <button id="toggle-key-visibility" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-cyan-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-2">
+                            Your API key is stored locally in your browser and never transmitted to our servers.
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-4">
+                        <button id="save-api-key" class="btn-primary flex-1 py-3 px-6 rounded-lg font-semibold text-white">
+                            Save API Key
+                        </button>
+                        <button id="delete-api-key" class="bg-red-600 hover:bg-red-700 flex-1 py-3 px-6 rounded-lg font-semibold text-white">
+                            Delete Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usage Statistics -->
+            <div class="glass-card p-8 reveal">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Usage Statistics</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gray-800 rounded-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-cyan-400 mb-2" id="total-generated">0</div>
+                        <div class="text-sm text-gray-400">Images Generated</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-emerald-400 mb-2" id="successful-generations">0</div>
+                        <div class="text-sm text-gray-400">Successful</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-amber-400 mb-2" id="failed-generations">0</div>
+                        <div class="text-sm text-gray-400">Failed</div>
+                    </div>
+                </div>
+
+                <!-- Generation Chart -->
+                <div class="bg-gray-800 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold mb-4">Generation Activity</h3>
+                    <div id="generation-chart" style="height: 300px;"></div>
+                </div>
+            </div>
+
+            <!-- Preferences -->
+            <div class="glass-card p-8 reveal">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Preferences</h2>
+                
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-medium">Auto-save Generated Images</h3>
+                            <p class="text-sm text-gray-400">Automatically save generated images to gallery</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="auto-save" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-cyan-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-medium">Show Advanced Options</h3>
+                            <p class="text-sm text-gray-400">Display advanced generation parameters by default</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="show-advanced" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-cyan-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-medium">Dark Mode</h3>
+                            <p class="text-sm text-gray-400">Use dark theme throughout the application</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="dark-mode" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-cyan-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label for="default-style" class="block text-sm font-medium mb-2">Default Style</label>
+                        <select id="default-style" class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none">
+                            <option value="photorealistic">Photorealistic</option>
+                            <option value="artistic">Artistic</option>
+                            <option value="digital-art">Digital Art</option>
+                            <option value="anime">Anime</option>
+                            <option value="sketch">Sketch</option>
+                            <option value="abstract">Abstract</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="default-aspect-ratio" class="block text-sm font-medium mb-2">Default Aspect Ratio</label>
+                        <select id="default-aspect-ratio" class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none">
+                            <option value="16:9">16:9</option>
+                            <option value="4:3">4:3</option>
+                            <option value="1:1">1:1</option>
+                            <option value="3:4">3:4</option>
+                            <option value="9:16">9:16</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="glass-card p-8 reveal">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Data Management</h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-medium">Clear All Data</h3>
+                                <p class="text-sm text-gray-400">Remove all stored images, settings, and API keys</p>
+                            </div>
+                            <button id="clear-data-btn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-medium text-white">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-medium">Export Data</h3>
+                                <p class="text-sm text-gray-400">Download your generation history and settings</p>
+                            </div>
+                            <button id="export-data-btn" class="bg-cyan-600 hover:bg-cyan-700 px-4 py-2 rounded-lg font-medium text-white">
+                                Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-medium">Import Data</h3>
+                                <p class="text-sm text-gray-400">Restore from a previous export</p>
+                            </div>
+                            <input type="file" id="import-data-input" accept=".json" class="hidden">
+                            <button id="import-data-btn" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-lg font-medium text-white">
+                                Import
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">&copy; 2024 Panther AI. Advanced image generation powered by Gemini AI.</p>
+        </div>
+    </footer>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-card p-8 max-w-md w-full mx-4">
+            <h2 class="text-xl font-bold mb-4">Confirm Action</h2>
+            <p id="confirm-message" class="text-gray-300 mb-6"></p>
+            <div class="flex space-x-4">
+                <button id="confirm-yes" class="bg-red-600 hover:bg-red-700 flex-1 py-3 px-4 rounded-lg font-semibold text-white">
+                    Confirm
+                </button>
+                <button id="confirm-no" class="bg-gray-600 hover:bg-gray-700 flex-1 py-3 px-4 rounded-lg font-semibold text-white">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Settings page functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize animations
+            const revealElements = document.querySelectorAll('.reveal');
+            revealElements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.classList.add('active');
+                }, index * 200);
+            });
+
+            // API Key management
+            const apiKeyInput = document.getElementById('api-key-input');
+            const saveApiKeyBtn = document.getElementById('save-api-key');
+            const deleteApiKeyBtn = document.getElementById('delete-api-key');
+            const testApiBtn = document.getElementById('test-api-btn');
+            const toggleVisibilityBtn = document.getElementById('toggle-key-visibility');
+            const statusIndicator = document.getElementById('api-status-indicator');
+            const statusText = document.getElementById('api-status-text');
+
+            // Load existing API key
+            const existingKey = localStorage.getItem('pantherai_api_key');
+            if (existingKey) {
+                apiKeyInput.value = existingKey;
+                updateApiStatus(true);
+            }
+
+            // Toggle key visibility
+            toggleVisibilityBtn.addEventListener('click', function() {
+                if (apiKeyInput.type === 'password') {
+                    apiKeyInput.type = 'text';
+                    this.innerHTML = `
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                        </svg>
+                    `;
+                } else {
+                    apiKeyInput.type = 'password';
+                    this.innerHTML = `
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    `;
+                }
+            });
+
+            // Save API key
+            saveApiKeyBtn.addEventListener('click', function() {
+                const key = apiKeyInput.value.trim();
+                if (key) {
+                    localStorage.setItem('pantherai_api_key', key);
+                    updateApiStatus(true);
+                    showNotification('API key saved successfully!', 'success');
+                } else {
+                    showNotification('Please enter a valid API key', 'error');
+                }
+            });
+
+            // Delete API key
+            deleteApiKeyBtn.addEventListener('click', function() {
+                showConfirmation('Are you sure you want to delete your API key?', function() {
+                    localStorage.removeItem('pantherai_api_key');
+                    apiKeyInput.value = '';
+                    updateApiStatus(false);
+                    showNotification('API key deleted successfully!', 'success');
+                });
+            });
+
+            // Test API connection
+            testApiBtn.addEventListener('click', async function() {
+                const key = apiKeyInput.value.trim();
+                if (!key) {
+                    showNotification('Please enter an API key first', 'error');
+                    return;
+                }
+
+                testApiBtn.disabled = true;
+                testApiBtn.textContent = 'Testing...';
+
+                try {
+                    // Simulate API test (replace with actual API call)
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    // Simulate success/failure
+                    const success = Math.random() > 0.2; // 80% success rate
+                    
+                    if (success) {
+                        showNotification('API connection successful!', 'success');
+                    } else {
+                        showNotification('API connection failed. Please check your key.', 'error');
+                    }
+                } catch (error) {
+                    showNotification('API connection failed. Please check your key.', 'error');
+                } finally {
+                    testApiBtn.disabled = false;
+                    testApiBtn.textContent = 'Test Connection';
+                }
+            });
+
+            function updateApiStatus(hasKey) {
+                if (hasKey) {
+                    statusIndicator.className = 'status-indicator status-valid';
+                    statusText.textContent = 'API Key Configured';
+                    testApiBtn.disabled = false;
+                } else {
+                    statusIndicator.className = 'status-indicator status-invalid';
+                    statusText.textContent = 'No API Key Configured';
+                    testApiBtn.disabled = true;
+                }
+            }
+
+            // Initialize chart
+            initializeChart();
+
+            function initializeChart() {
+                const chartDom = document.getElementById('generation-chart');
+                const myChart = echarts.init(chartDom, 'dark');
+
+                // Generate sample data for the last 7 days
+                const dates = [];
+                const successful = [];
+                const failed = [];
+
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    dates.push(date.toLocaleDateString());
+                    successful.push(Math.floor(Math.random() * 20) + 5);
+                    failed.push(Math.floor(Math.random() * 5));
+                }
+
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'cross'
+                        }
+                    },
+                    legend: {
+                        data: ['Successful', 'Failed'],
+                        textStyle: {
+                            color: '#9CA3AF'
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: dates,
+                        axisLine: {
+                            lineStyle: {
+                                color: '#4B5563'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#9CA3AF'
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLine: {
+                            lineStyle: {
+                                color: '#4B5563'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#9CA3AF'
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#374151'
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'Successful',
+                            type: 'line',
+                            data: successful,
+                            itemStyle: {
+                                color: '#10B981'
+                            },
+                            areaStyle: {
+                                color: {
+                                    type: 'linear',
+                                    x: 0,
+                                    y: 0,
+                                    x2: 0,
+                                    y2: 1,
+                                    colorStops: [{
+                                        offset: 0, color: 'rgba(16, 185, 129, 0.3)'
+                                    }, {
+                                        offset: 1, color: 'rgba(16, 185, 129, 0.05)'
+                                    }]
+                                }
+                            }
+                        },
+                        {
+                            name: 'Failed',
+                            type: 'line',
+                            data: failed,
+                            itemStyle: {
+                                color: '#F59E0B'
+                            }
+                        }
+                    ]
+                };
+
+                myChart.setOption(option);
+            }
+
+            // Preferences handling
+            const preferences = {
+                'auto-save': true,
+                'show-advanced': false,
+                'dark-mode': true,
+                'default-style': 'photorealistic',
+                'default-aspect-ratio': '16:9'
+            };
+
+            // Load preferences
+            Object.keys(preferences).forEach(key => {
+                const saved = localStorage.getItem(`pantherai_pref_${key}`);
+                if (saved !== null) {
+                    const element = document.getElementById(key);
+                    if (element.type === 'checkbox') {
+                        element.checked = saved === 'true';
+                    } else {
+                        element.value = saved;
+                    }
+                }
+            });
+
+            // Save preferences
+            document.querySelectorAll('#auto-save, #show-advanced, #dark-mode, #default-style, #default-aspect-ratio').forEach(element => {
+                element.addEventListener('change', function() {
+                    const value = this.type === 'checkbox' ? this.checked : this.value;
+                    localStorage.setItem(`pantherai_pref_${this.id}`, value);
+                });
+            });
+
+            // Data management
+            document.getElementById('clear-data-btn').addEventListener('click', function() {
+                showConfirmation('This will delete all your data including API keys, settings, and generated images. This action cannot be undone.', function() {
+                    localStorage.clear();
+                    location.reload();
+                });
+            });
+
+            document.getElementById('export-data-btn').addEventListener('click', function() {
+                const data = {
+                    apiKey: localStorage.getItem('pantherai_api_key'),
+                    preferences: {},
+                    statistics: {
+                        totalGenerated: 42,
+                        successful: 38,
+                        failed: 4
+                    },
+                    exportDate: new Date().toISOString()
+                };
+
+                // Collect preferences
+                Object.keys(preferences).forEach(key => {
+                    data.preferences[key] = localStorage.getItem(`pantherai_pref_${key}`);
+                });
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `panther-ai-export-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                showNotification('Data exported successfully!', 'success');
+            });
+
+            document.getElementById('import-data-btn').addEventListener('click', function() {
+                document.getElementById('import-data-input').click();
+            });
+
+            document.getElementById('import-data-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            
+                            // Import API key
+                            if (data.apiKey) {
+                                localStorage.setItem('pantherai_api_key', data.apiKey);
+                                apiKeyInput.value = data.apiKey;
+                                updateApiStatus(true);
+                            }
+
+                            // Import preferences
+                            if (data.preferences) {
+                                Object.keys(data.preferences).forEach(key => {
+                                    if (data.preferences[key] !== null) {
+                                        localStorage.setItem(`pantherai_pref_${key}`, data.preferences[key]);
+                                    }
+                                });
+                            }
+
+                            showNotification('Data imported successfully!', 'success');
+                            setTimeout(() => location.reload(), 1000);
+                        } catch (error) {
+                            showNotification('Invalid export file format', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            });
+
+            // Update statistics with sample data
+            document.getElementById('total-generated').textContent = '42';
+            document.getElementById('successful-generations').textContent = '38';
+            document.getElementById('failed-generations').textContent = '4';
+
+            // Confirmation modal
+            const confirmModal = document.getElementById('confirm-modal');
+            const confirmMessage = document.getElementById('confirm-message');
+            const confirmYes = document.getElementById('confirm-yes');
+            const confirmNo = document.getElementById('confirm-no');
+            let confirmCallback = null;
+
+            function showConfirmation(message, callback) {
+                confirmMessage.textContent = message;
+                confirmCallback = callback;
+                confirmModal.classList.remove('hidden');
+            }
+
+            confirmYes.addEventListener('click', function() {
+                if (confirmCallback) {
+                    confirmCallback();
+                }
+                confirmModal.classList.add('hidden');
+            });
+
+            confirmNo.addEventListener('click', function() {
+                confirmModal.classList.add('hidden');
+            });
+
+            // Notification system
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-20 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                    type === 'success' ? 'bg-emerald-600' : 
+                    type === 'error' ? 'bg-red-600' : 'bg-cyan-600'
+                } text-white`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

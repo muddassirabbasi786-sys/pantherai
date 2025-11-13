@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panther AI - Advanced Image Generation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #0891b2;
+            --accent: #06b6d4;
+            --neutral: #f8fafc;
+            --text: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--neutral);
+            overflow-x: hidden;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(8, 145, 178, 0.1)),
+                        url('./resources/hero-bg.jpg') center/cover;
+            position: relative;
+        }
+        
+        .glass-card {
+            background: rgba(248, 250, 252, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 16px;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .mode-toggle {
+            background: rgba(8, 145, 178, 0.2);
+            border: 2px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .mode-toggle.active {
+            background: var(--secondary);
+            box-shadow: 0 0 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .aspect-ratio-btn {
+            background: rgba(248, 250, 252, 0.1);
+            border: 1px solid rgba(248, 250, 252, 0.2);
+            transition: all 0.2s ease;
+        }
+        
+        .aspect-ratio-btn:hover, .aspect-ratio-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+        
+        .loading-spinner {
+            border: 3px solid rgba(6, 182, 212, 0.3);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .image-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .image-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .image-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            height: 4px;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-container"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="./resources/panther-logo.png" alt="Panther AI" class="h-10 w-10">
+                    <span class="text-xl font-bold gradient-text">Panther AI</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-cyan-400 hover:text-cyan-300 transition-colors font-medium">Generate</a>
+                    <a href="gallery.html" class="text-gray-300 hover:text-cyan-300 transition-colors">Gallery</a>
+                    <a href="settings.html" class="text-gray-300 hover:text-cyan-300 transition-colors">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg pt-24 pb-12 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 reveal">
+                <span class="gradient-text" data-splitting>Advanced AI Image Generation</span>
+            </h1>
+            <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto reveal">
+                <span id="typed-text"></span>
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Panel - Controls -->
+            <div class="lg:col-span-1">
+                <div class="glass-card p-6 reveal">
+                    <h2 class="text-2xl font-bold mb-6 gradient-text">Generation Mode</h2>
+                    
+                    <!-- Mode Toggle -->
+                    <div class="flex rounded-lg p-1 mb-6 bg-gray-800">
+                        <button id="single-mode-btn" class="mode-toggle flex-1 py-3 px-4 rounded-md font-medium active">
+                            Single Image
+                        </button>
+                        <button id="bulk-mode-btn" class="mode-toggle flex-1 py-3 px-4 rounded-md font-medium">
+                            Bulk Generation
+                        </button>
+                    </div>
+
+                    <!-- Single Mode Controls -->
+                    <div id="single-controls" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Style</label>
+                            <select id="style-select" class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none">
+                                <option value="photorealistic">Photorealistic</option>
+                                <option value="artistic">Artistic</option>
+                                <option value="digital-art">Digital Art</option>
+                                <option value="anime">Anime</option>
+                                <option value="sketch">Sketch</option>
+                                <option value="abstract">Abstract</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Aspect Ratio</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button class="aspect-ratio-btn active py-2 px-3 rounded-lg text-sm font-medium" data-ratio="16:9">16:9</button>
+                                <button class="aspect-ratio-btn py-2 px-3 rounded-lg text-sm font-medium" data-ratio="4:3">4:3</button>
+                                <button class="aspect-ratio-btn py-2 px-3 rounded-lg text-sm font-medium" data-ratio="1:1">1:1</button>
+                                <button class="aspect-ratio-btn py-2 px-3 rounded-lg text-sm font-medium" data-ratio="3:4">3:4</button>
+                                <button class="aspect-ratio-btn py-2 px-3 rounded-lg text-sm font-medium" data-ratio="9:16">9:16</button>
+                                <button class="aspect-ratio-btn py-2 px-3 rounded-lg text-sm font-medium" data-ratio="custom">Custom</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Resolution</label>
+                            <select id="resolution-select" class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none">
+                                <option value="hd">HD (1280x720)</option>
+                                <option value="full-hd">Full HD (1920x1080)</option>
+                                <option value="4k">4K (3840x2160)</option>
+                                <option value="8k">8K (7680x4320)</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Variations</label>
+                            <input type="range" id="variations-slider" min="1" max="4" value="1" class="w-full">
+                            <div class="flex justify-between text-sm text-gray-400 mt-1">
+                                <span>1</span>
+                                <span>2</span>
+                                <span>3</span>
+                                <span>4</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Mode Controls -->
+                    <div id="bulk-controls" class="space-y-4 hidden">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Upload Prompts File</label>
+                            <div class="border-2 border-dashed border-gray-600 rounded-lg p-6 text-center hover:border-cyan-400 transition-colors">
+                                <input type="file" id="file-upload" accept=".csv,.json" class="hidden">
+                                <button id="upload-btn" class="text-cyan-400 hover:text-cyan-300">
+                                    <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                    </svg>
+                                    Click to upload CSV or JSON file
+                                </button>
+                                <p class="text-sm text-gray-400 mt-2">Supports CSV and JSON formats</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Concurrency Control</label>
+                            <input type="range" id="concurrency-slider" min="1" max="5" value="2" class="w-full">
+                            <div class="flex justify-between text-sm text-gray-400 mt-1">
+                                <span>1</span>
+                                <span>2</span>
+                                <span>3</span>
+                                <span>4</span>
+                                <span>5</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Simultaneous requests</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Delay Between Requests</label>
+                            <input type="range" id="delay-slider" min="1" max="10" value="3" class="w-full">
+                            <div class="flex justify-between text-sm text-gray-400 mt-1">
+                                <span>1s</span>
+                                <span>3s</span>
+                                <span>5s</span>
+                                <span>7s</span>
+                                <span>10s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Generation Form and Results -->
+            <div class="lg:col-span-2">
+                <div class="glass-card p-6 reveal">
+                    <h2 class="text-2xl font-bold mb-6 gradient-text">Generate Images</h2>
+                    
+                    <!-- Prompt Input -->
+                    <div class="mb-6">
+                        <label for="prompt-input" class="block text-sm font-medium mb-2">Prompt</label>
+                        <textarea id="prompt-input" rows="4" 
+                            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none resize-none"
+                            placeholder="Describe the image you want to generate..."
+                            maxlength="500"></textarea>
+                        <div class="flex justify-between text-sm text-gray-400 mt-1">
+                            <span id="prompt-counter">0/500</span>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options Toggle -->
+                    <div class="mb-6">
+                        <button id="advanced-toggle" class="text-cyan-400 hover:text-cyan-300 flex items-center space-x-2">
+                            <span>Advanced Options</span>
+                            <svg class="w-4 h-4 transform transition-transform" id="advanced-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        
+                        <div id="advanced-options" class="hidden mt-4 space-y-4">
+                            <div>
+                                <label for="negative-prompt" class="block text-sm font-medium mb-2">Negative Prompt</label>
+                                <textarea id="negative-prompt" rows="2" 
+                                    class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none resize-none"
+                                    placeholder="What to avoid in the image..."></textarea>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="seed-input" class="block text-sm font-medium mb-2">Seed (optional)</label>
+                                    <input type="number" id="seed-input" 
+                                        class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none"
+                                        placeholder="Random">
+                                </div>
+                                <div>
+                                    <label for="cfg-scale" class="block text-sm font-medium mb-2">CFG Scale</label>
+                                    <input type="range" id="cfg-scale" min="1" max="20" value="7" class="w-full">
+                                    <div class="flex justify-between text-sm text-gray-400 mt-1">
+                                        <span>1</span>
+                                        <span>7</span>
+                                        <span>20</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="generate-btn" class="btn-primary w-full py-4 px-6 rounded-lg font-semibold text-white text-lg hover-glow">
+                        <span id="btn-text">Generate Images</span>
+                        <div id="btn-loading" class="hidden flex items-center justify-center space-x-2">
+                            <div class="loading-spinner w-5 h-5"></div>
+                            <span>Generating...</span>
+                        </div>
+                    </button>
+
+                    <!-- Progress Bar -->
+                    <div id="progress-container" class="hidden mt-6">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span id="progress-text">Processing...</span>
+                            <span id="progress-percent">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div id="progress-bar" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div id="results-section" class="hidden mt-8">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold gradient-text">Generated Images</h3>
+                            <button id="download-all-btn" class="text-cyan-400 hover:text-cyan-300 flex items-center space-x-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <span>Download All</span>
+                            </button>
+                        </div>
+                        
+                        <div id="results-grid" class="image-grid">
+                            <!-- Generated images will be displayed here -->
+                        </div>
+                    </div>
+
+                    <!-- Sample Images -->
+                    <div id="sample-section" class="mt-8">
+                        <h3 class="text-xl font-bold mb-4 gradient-text">Sample Images</h3>
+                        <div class="image-grid">
+                            <div class="image-card">
+                                <img src="./resources/sample-1.jpg" alt="Sample 1">
+                                <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <button class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg">
+                                        Use as Prompt
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="image-card">
+                                <img src="./resources/sample-2.jpg" alt="Sample 2">
+                                <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <button class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg">
+                                        Use as Prompt
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="image-card">
+                                <img src="./resources/sample-3.jpg" alt="Sample 3">
+                                <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <button class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg">
+                                        Use as Prompt
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- API Key Modal -->
+    <div id="api-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-card p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold mb-4 gradient-text">API Key Required</h2>
+            <p class="text-gray-300 mb-6">Please enter your Gemini API key to start generating images.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label for="api-key-input" class="block text-sm font-medium mb-2">API Key</label>
+                    <input type="password" id="api-key-input" 
+                        class="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-cyan-400 focus:outline-none font-mono"
+                        placeholder="Enter your Gemini API key">
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button id="save-api-key" class="btn-primary flex-1 py-3 px-4 rounded-lg font-semibold text-white">
+                        Save Key
+                    </button>
+                    <button id="cancel-api-key" class="bg-gray-600 hover:bg-gray-700 flex-1 py-3 px-4 rounded-lg font-semibold text-white">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+            
+            <p class="text-xs text-gray-400 mt-4">
+                Your API key is stored securely in your browser and never transmitted to our servers.
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">&copy; 2024 Panther AI. Advanced image generation powered by Gemini AI.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

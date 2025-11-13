@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Panther AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #0891b2;
+            --accent: #06b6d4;
+            --neutral: #f8fafc;
+            --text: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--neutral);
+        }
+        
+        .glass-card {
+            background: rgba(248, 250, 252, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 16px;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1rem;
+        }
+        
+        @media (min-width: 640px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .masonry-item:hover {
+            transform: translateY(-4px);
+        }
+        
+        .image-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1rem;
+        }
+        
+        .image-card:hover .image-overlay {
+            opacity: 1;
+        }
+        
+        .filter-btn {
+            background: rgba(248, 250, 252, 0.1);
+            border: 1px solid rgba(248, 250, 252, 0.2);
+            transition: all 0.2s ease;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+        
+        .search-input {
+            background: rgba(248, 250, 252, 0.05);
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="./resources/panther-logo.png" alt="Panther AI" class="h-10 w-10">
+                    <span class="text-xl font-bold gradient-text">Panther AI</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-300 transition-colors">Generate</a>
+                    <a href="gallery.html" class="text-cyan-400 hover:text-cyan-300 transition-colors font-medium">Gallery</a>
+                    <a href="settings.html" class="text-gray-300 hover:text-cyan-300 transition-colors">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-12 bg-gradient-to-br from-slate-900 via-slate-800 to-cyan-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 reveal">
+                    <span class="gradient-text">Image Gallery</span>
+                </h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto reveal">
+                    Browse, organize, and manage your generated images
+                </p>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="max-w-4xl mx-auto reveal">
+                <div class="glass-card p-6">
+                    <div class="flex flex-col lg:flex-row gap-4 items-center">
+                        <!-- Search -->
+                        <div class="flex-1 w-full">
+                            <div class="relative">
+                                <input type="text" id="search-input" 
+                                    class="search-input w-full pl-12 pr-4 py-3 rounded-lg focus:outline-none"
+                                    placeholder="Search by prompt, style, or date...">
+                                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Filter Buttons -->
+                        <div class="flex flex-wrap gap-2">
+                            <button class="filter-btn active px-4 py-2 rounded-lg text-sm font-medium" data-filter="all">
+                                All
+                            </button>
+                            <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium" data-filter="photorealistic">
+                                Photorealistic
+                            </button>
+                            <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium" data-filter="artistic">
+                                Artistic
+                            </button>
+                            <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium" data-filter="digital-art">
+                                Digital Art
+                            </button>
+                            <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium" data-filter="anime">
+                                Anime
+                            </button>
+                        </div>
+
+                        <!-- Sort Dropdown -->
+                        <select id="sort-select" class="bg-gray-800 border border-gray-600 px-4 py-2 rounded-lg focus:border-cyan-400 focus:outline-none">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="style">By Style</option>
+                            <option value="size">By Size</option>
+                        </select>
+                    </div>
+
+                    <!-- Advanced Filters -->
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="date-from" class="block text-sm font-medium mb-2">Date From</label>
+                                <input type="date" id="date-from" class="bg-gray-800 border border-gray-600 px-3 py-2 rounded-lg focus:border-cyan-400 focus:outline-none w-full">
+                            </div>
+                            <div>
+                                <label for="date-to" class="block text-sm font-medium mb-2">Date To</label>
+                                <input type="date" id="date-to" class="bg-gray-800 border border-gray-600 px-3 py-2 rounded-lg focus:border-cyan-400 focus:outline-none w-full">
+                            </div>
+                            <div>
+                                <label for="aspect-filter" class="block text-sm font-medium mb-2">Aspect Ratio</label>
+                                <select id="aspect-filter" class="bg-gray-800 border border-gray-600 px-3 py-2 rounded-lg focus:border-cyan-400 focus:outline-none w-full">
+                                    <option value="">All Ratios</option>
+                                    <option value="16:9">16:9</option>
+                                    <option value="4:3">4:3</option>
+                                    <option value="1:1">1:1</option>
+                                    <option value="3:4">3:4</option>
+                                    <option value="9:16">9:16</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Bulk Actions -->
+        <div class="flex justify-between items-center mb-8 reveal">
+            <div class="flex items-center space-x-4">
+                <label class="flex items-center space-x-2 cursor-pointer">
+                    <input type="checkbox" id="select-all" class="rounded border-gray-600 text-cyan-600 focus:ring-cyan-500">
+                    <span>Select All</span>
+                </label>
+                <span id="selected-count" class="text-gray-400">(0 selected)</span>
+            </div>
+            <div class="flex space-x-3">
+                <button id="download-selected" class="btn-primary px-4 py-2 rounded-lg font-medium disabled:opacity-50" disabled>
+                    Download Selected
+                </button>
+                <button id="delete-selected" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-medium disabled:opacity-50" disabled>
+                    Delete Selected
+                </button>
+            </div>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="gallery-grid" class="masonry-grid reveal">
+            <!-- Sample images will be populated here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="text-center py-16 hidden">
+            <svg class="w-24 h-24 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="text-xl font-semibold mb-2">No Images Found</h3>
+            <p class="text-gray-400 mb-6">Start generating images to see them here</p>
+            <a href="index.html" class="btn-primary px-6 py-3 rounded-lg font-medium inline-block">
+                Generate Images
+            </a>
+        </div>
+    </main>
+
+    <!-- Image Detail Modal -->
+    <div id="image-modal" class="fixed inset-0 bg-black bg-opacity-75 modal-backdrop flex items-center justify-center z-50 hidden">
+        <div class="glass-card max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="text-2xl font-bold gradient-text">Image Details</h2>
+                    <button id="close-modal" class="text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <img id="modal-image" src="" alt="" class="w-full rounded-lg">
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-semibold mb-2">Prompt</h3>
+                            <p id="modal-prompt" class="text-gray-300 bg-gray-800 p-3 rounded-lg"></p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-sm text-gray-400">Style</h4>
+                                <p id="modal-style" class="text-cyan-400"></p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-sm text-gray-400">Aspect Ratio</h4>
+                                <p id="modal-aspect" class="text-cyan-400"></p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-sm text-gray-400">Resolution</h4>
+                                <p id="modal-resolution" class="text-cyan-400"></p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-sm text-gray-400">Generated</h4>
+                                <p id="modal-date" class="text-cyan-400"></p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3 pt-4">
+                            <button id="modal-download" class="btn-primary flex-1 py-2 px-4 rounded-lg font-medium">
+                                Download
+                            </button>
+                            <button id="modal-delete" class="bg-red-600 hover:bg-red-700 flex-1 py-2 px-4 rounded-lg font-medium">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">&copy; 2024 Panther AI. Advanced image generation powered by Gemini AI.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Gallery functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize animations
+            const revealElements = document.querySelectorAll('.reveal');
+            revealElements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.classList.add('active');
+                }, index * 200);
+            });
+
+            // Sample image data
+            const sampleImages = [
+                {
+                    id: 1,
+                    src: './resources/sample-1.jpg',
+                    prompt: 'Majestic mountain landscape at golden hour with dramatic lighting and snow-capped peaks',
+                    style: 'photorealistic',
+                    aspectRatio: '16:9',
+                    resolution: '1920x1080',
+                    date: '2024-01-15',
+                    selected: false
+                },
+                {
+                    id: 2,
+                    src: './resources/sample-2.jpg',
+                    prompt: 'Cyberpunk warrior character with neon armor and futuristic weapons',
+                    style: 'digital-art',
+                    aspectRatio: '3:4',
+                    resolution: '1024x1536',
+                    date: '2024-01-14',
+                    selected: false
+                },
+                {
+                    id: 3,
+                    src: './resources/sample-3.jpg',
+                    prompt: 'Abstract composition with flowing organic forms and geometric patterns',
+                    style: 'artistic',
+                    aspectRatio: '1:1',
+                    resolution: '1024x1024',
+                    date: '2024-01-13',
+                    selected: false
+                },
+                {
+                    id: 4,
+                    src: './resources/sample-1.jpg',
+                    prompt: 'Serene lake reflection at sunrise with misty mountains',
+                    style: 'photorealistic',
+                    aspectRatio: '16:9',
+                    resolution: '1920x1080',
+                    date: '2024-01-12',
+                    selected: false
+                },
+                {
+                    id: 5,
+                    src: './resources/sample-2.jpg',
+                    prompt: 'Anime-style magical girl with colorful costume and glowing staff',
+                    style: 'anime',
+                    aspectRatio: '3:4',
+                    resolution: '1024x1536',
+                    date: '2024-01-11',
+                    selected: false
+                },
+                {
+                    id: 6,
+                    src: './resources/sample-3.jpg',
+                    prompt: 'Minimalist geometric design with gradient colors',
+                    style: 'artistic',
+                    aspectRatio: '1:1',
+                    resolution: '1024x1024',
+                    date: '2024-01-10',
+                    selected: false
+                }
+            ];
+
+            let filteredImages = [...sampleImages];
+            let selectedImages = new Set();
+
+            // Initialize gallery
+            renderGallery();
+
+            // Filter functionality
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.dataset.filter;
+                    if (filter === 'all') {
+                        filteredImages = [...sampleImages];
+                    } else {
+                        filteredImages = sampleImages.filter(img => img.style === filter);
+                    }
+                    renderGallery();
+                });
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+                
+                let baseImages = activeFilter === 'all' ? sampleImages : sampleImages.filter(img => img.style === activeFilter);
+                
+                if (query) {
+                    filteredImages = baseImages.filter(img => 
+                        img.prompt.toLowerCase().includes(query) ||
+                        img.style.toLowerCase().includes(query) ||
+                        img.date.includes(query)
+                    );
+                } else {
+                    filteredImages = baseImages;
+                }
+                renderGallery();
+            });
+
+            // Sort functionality
+            const sortSelect = document.getElementById('sort-select');
+            sortSelect.addEventListener('change', function() {
+                const sortBy = this.value;
+                
+                filteredImages.sort((a, b) => {
+                    switch(sortBy) {
+                        case 'newest':
+                            return new Date(b.date) - new Date(a.date);
+                        case 'oldest':
+                            return new Date(a.date) - new Date(b.date);
+                        case 'style':
+                            return a.style.localeCompare(b.style);
+                        case 'size':
+                            return b.resolution.localeCompare(a.resolution);
+                        default:
+                            return 0;
+                    }
+                });
+                renderGallery();
+            });
+
+            // Select all functionality
+            const selectAllCheckbox = document.getElementById('select-all');
+            selectAllCheckbox.addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.image-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                    const imageId = parseInt(checkbox.dataset.id);
+                    if (this.checked) {
+                        selectedImages.add(imageId);
+                    } else {
+                        selectedImages.delete(imageId);
+                    }
+                });
+                updateSelectedCount();
+            });
+
+            // Bulk actions
+            document.getElementById('download-selected').addEventListener('click', function() {
+                if (selectedImages.size > 0) {
+                    showNotification(`Downloading ${selectedImages.size} selected images...`, 'success');
+                    // Simulate download
+                    setTimeout(() => {
+                        showNotification('Download completed!', 'success');
+                    }, 2000);
+                }
+            });
+
+            document.getElementById('delete-selected').addEventListener('click', function() {
+                if (selectedImages.size > 0) {
+                    showConfirmation(`Are you sure you want to delete ${selectedImages.size} selected images?`, function() {
+                        showNotification('Selected images deleted successfully!', 'success');
+                        selectedImages.clear();
+                        updateSelectedCount();
+                        renderGallery();
+                    });
+                }
+            });
+
+            // Modal functionality
+            const modal = document.getElementById('image-modal');
+            const closeModal = document.getElementById('close-modal');
+
+            closeModal.addEventListener('click', function() {
+                modal.classList.add('hidden');
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+
+            function renderGallery() {
+                const gallery = document.getElementById('gallery-grid');
+                const emptyState = document.getElementById('empty-state');
+
+                if (filteredImages.length === 0) {
+                    gallery.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                gallery.innerHTML = filteredImages.map(image => `
+                    <div class="masonry-item">
+                        <div class="image-card glass-card relative">
+                            <input type="checkbox" class="image-checkbox absolute top-3 left-3 z-10 rounded border-gray-600 text-cyan-600 focus:ring-cyan-500" 
+                                   data-id="${image.id}" ${selectedImages.has(image.id) ? 'checked' : ''}>
+                            <img src="${image.src}" alt="Generated Image" class="w-full" onclick="openModal(${image.id})">
+                            <div class="image-overlay">
+                                <h3 class="font-semibold mb-1 truncate">${image.prompt.substring(0, 50)}...</h3>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-cyan-400">${image.style}</span>
+                                    <span class="text-gray-300">${image.date}</span>
+                                </div>
+                                <div class="flex space-x-2 mt-2">
+                                    <button onclick="downloadImage(${image.id})" class="bg-cyan-600 hover:bg-cyan-700 px-3 py-1 rounded text-xs">
+                                        Download
+                                    </button>
+                                    <button onclick="deleteImage(${image.id})" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-xs">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Add checkbox event listeners
+                document.querySelectorAll('.image-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const imageId = parseInt(this.dataset.id);
+                        if (this.checked) {
+                            selectedImages.add(imageId);
+                        } else {
+                            selectedImages.delete(imageId);
+                        }
+                        updateSelectedCount();
+                    });
+                });
+            }
+
+            function updateSelectedCount() {
+                const count = selectedImages.size;
+                document.getElementById('selected-count').textContent = `(${count} selected)`;
+                
+                const downloadBtn = document.getElementById('download-selected');
+                const deleteBtn = document.getElementById('delete-selected');
+                
+                if (count > 0) {
+                    downloadBtn.disabled = false;
+                    deleteBtn.disabled = false;
+                } else {
+                    downloadBtn.disabled = true;
+                    deleteBtn.disabled = true;
+                }
+            }
+
+            // Global functions for image actions
+            window.openModal = function(imageId) {
+                const image = sampleImages.find(img => img.id === imageId);
+                if (image) {
+                    document.getElementById('modal-image').src = image.src;
+                    document.getElementById('modal-prompt').textContent = image.prompt;
+                    document.getElementById('modal-style').textContent = image.style;
+                    document.getElementById('modal-aspect').textContent = image.aspectRatio;
+                    document.getElementById('modal-resolution').textContent = image.resolution;
+                    document.getElementById('modal-date').textContent = image.date;
+                    
+                    document.getElementById('modal-download').onclick = () => downloadImage(imageId);
+                    document.getElementById('modal-delete').onclick = () => deleteImage(imageId);
+                    
+                    modal.classList.remove('hidden');
+                }
+            };
+
+            window.downloadImage = function(imageId) {
+                showNotification('Downloading image...', 'success');
+                // Simulate download
+                setTimeout(() => {
+                    showNotification('Download completed!', 'success');
+                }, 1000);
+            };
+
+            window.deleteImage = function(imageId) {
+                showConfirmation('Are you sure you want to delete this image?', function() {
+                    showNotification('Image deleted successfully!', 'success');
+                    // Remove from arrays and re-render
+                    const index = sampleImages.findIndex(img => img.id === imageId);
+                    if (index > -1) {
+                        sampleImages.splice(index, 1);
+                        filteredImages = filteredImages.filter(img => img.id !== imageId);
+                        selectedImages.delete(imageId);
+                        updateSelectedCount();
+                        renderGallery();
+                    }
+                });
+            };
+
+            // Confirmation modal
+            const confirmModal = document.getElementById('confirm-modal');
+            const confirmMessage = document.getElementById('confirm-message');
+            const confirmYes = document.getElementById('confirm-yes');
+            const confirmNo = document.getElementById('confirm-no');
+            let confirmCallback = null;
+
+            function showConfirmation(message, callback) {
+                confirmMessage.textContent = message;
+                confirmCallback = callback;
+                confirmModal.classList.remove('hidden');
+            }
+
+            confirmYes.addEventListener('click', function() {
+                if (confirmCallback) {
+                    confirmCallback();
+                }
+                confirmModal.classList.add('hidden');
+            });
+
+            confirmNo.addEventListener('click', function() {
+                confirmModal.classList.add('hidden');
+            });
+
+            // Notification system
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-20 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                    type === 'success' ? 'bg-emerald-600' : 
+                    type === 'error' ? 'bg-red-600' : 'bg-cyan-600'
+                } text-white`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
